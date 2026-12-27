@@ -17,13 +17,23 @@ connectDB();
 
 const app = express();
 
+const allowedOrigins = new Set([
+  "https://e-commerce-frontend-b1d8nh216-m-badarhussains-projects.vercel.app",
+  "https://e-commerce-frontend-fawn-mu.vercel.app",
+  "https://e-commerce-gamma-two-39.vercel.app",
+  "http://localhost:5173",
+  "http://localhost:3000",
+  ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []),
+]);
+
 app.use(
   cors({
-    origin: [
-      "https://e-commerce-frontend-fawn-mu.vercel.app",
-      "http://localhost:5173",
-      "http://localhost:3000",
-    ],
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin) || origin.endsWith(".vercel.app")) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   })
 );
