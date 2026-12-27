@@ -17,7 +17,10 @@ import {
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
-const COLORS = ["#C2410C", "#18181B", "#78716C", "#D97706", "#A8A29E"];
+const COLORS = ["#C2410C", "#18181B", "#2563EB", "#059669", "#D97706", "#7C3AED", "#DB2777", "#0891B2", "#65A30D", "#A8A29E"];
+
+// After the fixed colors run out, generate a new hue for each category
+const getColor = (i) => COLORS[i] || `hsl(${(i * 137.5) % 360}, 65%, 45%)`;
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload || !payload.length) return null;
@@ -242,7 +245,7 @@ function Reports() {
                   {categoryRevenue.map((entry, idx) => (
                     <Cell
                       key={entry.name}
-                      fill={COLORS[idx % COLORS.length]}
+                      fill={getColor(idx)}
                     />
                   ))}
                 </Pie>
