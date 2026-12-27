@@ -1,0 +1,174 @@
+import express from "express";
+import Order from "../models/Order.js";
+import Users from "../models/User.js";
+import Payment from "../models/Payment.js";
+import Category from "../models/Category.js";
+import { verifyAdmin } from "../middleware/auth.js";
+
+const router = express.Router();
+
+// ==================== ORDERS ====================
+
+// GET all orders (with customer name, email, and city populated)
+router.get("/orders", verifyAdmin, async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate("userId", "name email city")
+      .sort({ createdAt: -1 });
+    res.json({ success: true, orders });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// UPDATE order status
+router.put("/orders/:id/status", verifyAdmin, async (req, res) => {
+  try {
+    const { status } = req.body;
+    const allowed = ["pending", "paid", "shipped", "delivered", "cancelled"];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ success: false, message: "Invalid status value" });
+    }
+
+    const updated = await Order.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    res.json({ success: true, order: updated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// DELETE all orders
+router.delete("/orders", verifyAdmin, async (req, res) => {
+  try {
+    await Order.deleteMany({});
+    res.json({ success: true, message: "All orders deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== CUSTOMERS ====================
+
+// GET all customers (exclude password hash and cartData)
+router.get("/customers", verifyAdmin, async (req, res) => {
+  try {
+    const customers = await Users.find()
+      .select("-password -cartData")
+      .sort({ createdAt: -1 });
+    res.json({ success: true, customers });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// DELETE a customer
+router.delete("/customers/:id", verifyAdmin, async (req, res) => {
+  try {
+    const deleted = await Users.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: "Customer not found" });
+    }
+    res.json({ success: true, message: "Customer deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== PAYMENTS ====================
+
+// GET all payments (with linked order details)
+router.get("/payments", verifyAdmin, async (req, res) => {
+  try {
+    const payments = await Payment.find()
+      .populate({
+        path: "orderId",
+        select: "totalAmount status userId",
+        populate: { path: "userId", select: "name email" },
+      })
+      .sort({ createdAt: -1 });
+    res.json({ success: true, payments });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// UPDATE payment status
+router.put("/payments/:id/status", verifyAdmin, async (req, res) => {
+  try {
+    // "paid" from the front end is stored as "completed"
+    const status = req.body.status === "paid" ? "completed" : req.body.status;
+    const allowed = ["pending", "completed", "failed", "refunded"];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ success: false, message: "Invalid payment status" });
+    }
+    const updated = await Payment.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ success: false, message: "Payment not found" });
+    }
+    res.json({ success: true, payment: updated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== CATEGORIES ====================
+
+// GET all categories
+router.get("/categories", verifyAdmin, async (req, res) => {
+  try {
+    const categories = await Category.find().sort({ name: 1 });
+    res.json({ success: true, categories });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// CREATE a new category
+router.post("/categories", verifyAdmin, async (req, res) => {
+  try {
+    const { name, description } = req.body;
+    if (!name || !name.trim()) {
+      return res.status(400).json({ success: false, message: "Category name is required" });
+    }
+    const slug = name.trim().toLowerCase().replace(/\s+/g, "-");
+    const existing = await Category.findOne({ $or: [{ name: name.trim() }, { slug }] });
+    if (existing) {
+      return res.status(400).json({ success: false, message: "Category already exists" });
+    }
+    const category = await Category.create({
+      name: name.trim(),
+      slug,
+      description: description?.trim() || "",
+    });
+    res.status(201).json({ success: true, category });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// DELETE a category
+router.delete("/categories/:id", verifyAdmin, async (req, res) => {
+  try {
+    const deleted = await Category.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: "Category not found" });
+    }
+    res.json({ success: true, message: "Category deleted" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+export default router;
