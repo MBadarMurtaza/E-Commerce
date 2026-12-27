@@ -218,7 +218,7 @@ function Shop() {
 
       {/* 2. Editorial Split Hero */}
             <section className="max-w-7xl mx-auto px-6 md:px-12 pt-10 pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#F2F0EC] border border-[#E7E5E4] rounded-[2rem] p-8 md:p-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#F2F0EC] border border-[#E7E5E4] rounded-4xl p-8 md:p-14">
           <div className="lg:col-span-6 space-y-6">
             <span className="inline-flex items-center gap-2 bg-white/80 border border-[#E7E5E4] text-[#C2410C] text-[11px] font-bold uppercase tracking-[0.18em] px-4 py-1.5 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-[#C2410C]" />
@@ -262,7 +262,7 @@ function Shop() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 relative h-[360px] md:h-[480px] rounded-[1.5rem] overflow-hidden shadow-md group bg-[#E7E5E4]">
+          <div className="lg:col-span-6 relative h-90 md:h-120 rounded-3xl overflow-hidden shadow-md group bg-[#E7E5E4]">
             <img
               src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&q=80"
               alt="New Season Fashion"
@@ -479,7 +479,7 @@ function Shop() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Link
             to="/shoes"
-            className="group relative rounded-3xl overflow-hidden h-80 md:h-120der border-[#E7E5E4] shadow-sm block"
+            className="group relative rounded-3xl overflow-hidden h-80 md:h-120 border border-[#E7E5E4] shadow-sm block"
           >
             <img
               src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=1000&q=80"
