@@ -12,13 +12,21 @@ import orderRoutes from "./routes/orderRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 
-
-
 dotenv.config();
 connectDB();
 
 const app = express();
-app.use(cors());
+
+app.use(
+  cors({
+    origin: [
+      "https://e-commerce-frontend-fawn-mu.vercel.app",
+      "http://localhost:5173",
+      "http://localhost:3000",
+    ],
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 const PORT = process.env.PORT || 4000;
@@ -30,15 +38,19 @@ app.use("/images", express.static("upload/images"));
 const storage = multer.diskStorage({
   destination: process.env.VERCEL ? "/tmp" : "./upload/images",
   filename: (req, file, cb) => {
-    return cb(null, `${file.fieldname}_${Date.now()}${path.extname(file.originalname)}`);
+    return cb(
+      null,
+      `${file.fieldname}_${Date.now()}${path.extname(file.originalname)}`
+    );
   },
 });
 
 const upload = multer({ storage });
 app.post("/upload", upload.single("product"), (req, res) => {
+  const baseUrl = `${req.protocol}://${req.get("host")}`;
   res.json({
     success: 1,
-    image_url: `http://localhost:${PORT}/images/${req.file.filename}`,
+    image_url: `${baseUrl}/images/${req.file.filename}`,
   });
 });
 
@@ -52,6 +64,11 @@ app.use("/api/admin", adminRoutes);
 
 app.get("/", (req, res) => res.send("API is running..."));
 
-app.listen(PORT, () => {
-  console.log(`✅ Server is running on http://localhost:${PORT}`);
-});
+// Only listen locally; Vercel uses the exported app as a serverless handler
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`✅ Server is running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
