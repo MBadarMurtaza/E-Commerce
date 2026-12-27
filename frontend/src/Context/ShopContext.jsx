@@ -2,6 +2,8 @@ import React, { createContext, useState, useEffect } from "react";
 
 export const ShopContext = createContext();
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const ShopContextProvider = ({ children }) => {
   const [all_product, setAllProduct] = useState([]);
   const [cartItems, setCartItems] = useState({});
@@ -9,7 +11,7 @@ const ShopContextProvider = ({ children }) => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch("http://localhost:4000/allproducts");
+        const response = await fetch(`${API_URL}/allproducts`);
         const data = await response.json();
         setAllProduct(Array.isArray(data) ? data : []);
       } catch (error) {
@@ -20,7 +22,7 @@ const ShopContextProvider = ({ children }) => {
 
     const token = sessionStorage.getItem("auth-token");
     if (token) {
-      fetch("http://localhost:4000/getcart", {
+      fetch(`${API_URL}/getcart`, {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -51,7 +53,7 @@ const ShopContextProvider = ({ children }) => {
 
     const token = sessionStorage.getItem("auth-token");
     if (token) {
-      fetch("http://localhost:4000/addtocart", {
+      fetch(`${API_URL}/addtocart`, {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -86,7 +88,7 @@ const ShopContextProvider = ({ children }) => {
 
     const token = sessionStorage.getItem("auth-token");
     if (token) {
-      fetch("http://localhost:4000/removefromcart", {
+      fetch(`${API_URL}/removefromcart`, {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -118,7 +120,7 @@ const ShopContextProvider = ({ children }) => {
 
     const token = sessionStorage.getItem("auth-token");
     if (token) {
-      fetch("http://localhost:4000/deletefromcart", {
+      fetch(`${API_URL}/deletefromcart`, {
         method: "POST",
         headers: {
           Accept: "application/json",

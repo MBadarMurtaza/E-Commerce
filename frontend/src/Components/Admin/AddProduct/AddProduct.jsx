@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import upload_area from "../Assets/upload_area.svg";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const DEFAULT_CATEGORIES = [
   { name: "women", slug: "women" },
   { name: "men", slug: "men" },
@@ -26,7 +28,7 @@ function AddProduct() {
 
   // Load dynamic categories from backend
   useEffect(() => {
-    fetch("http://localhost:4000/api/categories")
+    fetch(`${API_URL}/api/categories`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
@@ -86,7 +88,7 @@ function AddProduct() {
       const formData = new FormData();
       formData.append("product", image);
 
-      const uploadRes = await fetch("http://localhost:4000/upload", {
+      const uploadRes = await fetch(`${API_URL}/upload`, {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -107,7 +109,7 @@ function AddProduct() {
         image: uploadData.image_url,
       };
 
-      const addRes = await fetch("http://localhost:4000/addproduct", {
+      const addRes = await fetch(`${API_URL}/addproduct`, {
         method: "POST",
         headers: {
           Accept: "application/json",

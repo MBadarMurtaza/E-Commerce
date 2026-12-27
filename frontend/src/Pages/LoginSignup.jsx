@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const HERO_IMG =
   "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&q=80";
 
@@ -60,7 +62,7 @@ function LoginSignup() {
 
     setLoading(true);
     try {
-      let url = "http://localhost:4000/login";
+      let url = `${API_URL}/login`;
       let payload = {
         email: formData.email.trim(),
         password: formData.password,
@@ -69,11 +71,11 @@ function LoginSignup() {
       let fallbackRole = "customer";
 
       if (isAdminMode) {
-        url = "http://localhost:4000/admin/login";
+        url = `${API_URL}/admin/login`;
         redirectTo = "/admin/listproduct";
         fallbackRole = "admin";
       } else if (mode === "Sign up") {
-        url = "http://localhost:4000/signup";
+        url = `${API_URL}/signup`;
         payload = {
           ...formData,
           name: formData.name.trim(),

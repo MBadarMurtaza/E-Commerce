@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 function CreateAdmin() {
   const [formData, setFormData] = useState({
     name: "",
@@ -31,7 +33,7 @@ function CreateAdmin() {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:4000/admin/signup", {
+      const res = await fetch(`${API_URL}/admin/signup`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

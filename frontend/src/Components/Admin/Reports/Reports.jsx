@@ -15,6 +15,8 @@ import {
   Legend,
 } from "recharts";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const COLORS = ["#C2410C", "#18181B", "#78716C", "#D97706", "#A8A29E"];
 
 const CustomTooltip = ({ active, payload, label }) => {
@@ -52,10 +54,10 @@ function Reports() {
 
       try {
         const [salesRes, topRes, catRes, auditRes] = await Promise.all([
-          fetch("http://localhost:4000/api/reports/monthly-sales", { headers }),
-          fetch("http://localhost:4000/api/reports/top-products", { headers }),
-          fetch("http://localhost:4000/api/reports/category-revenue", { headers }),
-          fetch("http://localhost:4000/api/reports/price-audits", { headers }),
+          fetch(`${API_URL}/api/reports/monthly-sales`, { headers }),
+          fetch(`${API_URL}/api/reports/top-products`, { headers }),
+          fetch(`${API_URL}/api/reports/category-revenue`, { headers }),
+          fetch(`${API_URL}/api/reports/price-audits`, { headers }),
         ]);
 
         if (!salesRes.ok) {

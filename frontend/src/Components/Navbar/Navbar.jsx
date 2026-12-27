@@ -4,6 +4,8 @@ import cart from "../Assets/cart_icon.png";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ShopContext } from "../../Context/ShopContext";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -16,7 +18,7 @@ function Navbar() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch("http://localhost:4000/api/categories");
+        const res = await fetch(`${API_URL}/api/categories`);
         const data = await res.json();
         if (Array.isArray(data)) {
           setCategories(data);

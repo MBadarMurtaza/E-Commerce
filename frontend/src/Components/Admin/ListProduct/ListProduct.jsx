@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1445205170230-053b83016050?w=400&q=80";
 
@@ -17,7 +19,7 @@ function ListProduct() {
       setLoading(true);
       setError("");
       try {
-        const res = await fetch("http://localhost:4000/allproducts", {
+        const res = await fetch(`${API_URL}/allproducts`, {
           method: "GET",
           headers: {
             Accept: "application/json",
@@ -49,7 +51,7 @@ function ListProduct() {
     setMessage("");
     setError("");
     try {
-      const res = await fetch("http://localhost:4000/removeproduct", {
+      const res = await fetch(`${API_URL}/removeproduct`, {
         method: "POST",
         headers: {
           Accept: "application/json",

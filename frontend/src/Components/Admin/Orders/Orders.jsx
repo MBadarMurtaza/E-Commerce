@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const STATUS_STYLES = {
   pending: "bg-amber-50 text-amber-700 border border-amber-200",
   paid: "bg-blue-50 text-blue-700 border border-blue-200",
@@ -21,7 +23,7 @@ function Orders() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("http://localhost:4000/api/admin/orders", {
+      const res = await fetch(`${API_URL}/api/admin/orders`, {
         headers: { "auth-token": token || "" },
       });
       const data = await res.json();
@@ -47,7 +49,7 @@ function Orders() {
     const token = localStorage.getItem("auth-token");
     try {
       const res = await fetch(
-        `http://localhost:4000/api/admin/orders/${orderId}/status`,
+        `${API_URL}/api/admin/orders/${orderId}/status`,
         {
           method: "PUT",
           headers: {

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 function Categories() {
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState("");
@@ -13,7 +15,7 @@ function Categories() {
     const token = localStorage.getItem("auth-token");
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:4000/api/admin/categories", {
+      const res = await fetch(`${API_URL}/api/admin/categories`, {
         headers: { "auth-token": token || "" },
       });
       const data = await res.json();
@@ -48,7 +50,7 @@ function Categories() {
     setSubmitting(true);
 
     try {
-      const res = await fetch("http://localhost:4000/api/admin/categories", {
+      const res = await fetch(`${API_URL}/api/admin/categories`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -82,13 +84,10 @@ function Categories() {
     const token = localStorage.getItem("auth-token");
 
     try {
-      const res = await fetch(
-        `http://localhost:4000/api/admin/categories/${id}`,
-        {
-          method: "DELETE",
-          headers: { "auth-token": token || "" },
-        }
-      );
+      const res = await fetch(`${API_URL}/api/admin/categories/${id}`, {
+        method: "DELETE",
+        headers: { "auth-token": token || "" },
+      });
       const data = await res.json();
       if (data.success) {
         setCategories((prev) => prev.filter((c) => c._id !== id));

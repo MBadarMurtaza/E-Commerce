@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 function Customers() {
   const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState("");
@@ -12,7 +14,7 @@ function Customers() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("http://localhost:4000/api/admin/customers", {
+      const res = await fetch(`${API_URL}/api/admin/customers`, {
         headers: { "auth-token": token || "" },
       });
       const data = await res.json();
@@ -41,13 +43,10 @@ function Customers() {
     setError("");
     const token = localStorage.getItem("auth-token");
     try {
-      const res = await fetch(
-        `http://localhost:4000/api/admin/customers/${id}`,
-        {
-          method: "DELETE",
-          headers: { "auth-token": token || "" },
-        }
-      );
+      const res = await fetch(`${API_URL}/api/admin/customers/${id}`, {
+        method: "DELETE",
+        headers: { "auth-token": token || "" },
+      });
       const data = await res.json();
       if (data.success) {
         setCustomers((prev) => prev.filter((c) => c._id !== id));

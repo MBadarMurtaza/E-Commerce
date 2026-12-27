@@ -5,6 +5,8 @@ import instagram_icon from "../Assets/instagram_icon.png";
 import pintester_icon from "../Assets/pintester_icon.png";
 import whatsapp_icon from "../Assets/whatsapp_icon.png";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const DEFAULT_CATEGORIES = [
   { name: "women", slug: "women" },
   { name: "men", slug: "men" },
@@ -17,7 +19,7 @@ function Footer() {
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
 
   useEffect(() => {
-    fetch("http://localhost:4000/api/categories")
+    fetch(`${API_URL}/api/categories`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {

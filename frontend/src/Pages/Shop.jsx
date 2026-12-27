@@ -2,6 +2,8 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext } from "../Context/ShopContext";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1445205170230-053b83016050?w=800&q=80";
 
@@ -69,7 +71,7 @@ function Shop() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch("http://localhost:4000/api/categories", { signal: controller.signal })
+    fetch(`${API_URL}/api/categories`, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error(`Categories request failed: ${res.status}`);
         return res.json();
@@ -118,7 +120,7 @@ function Shop() {
     if (contextProducts.length > 0) return;
     const controller = new AbortController();
 
-    fetch("http://localhost:4000/allproducts", { signal: controller.signal })
+    fetch(`${API_URL}/allproducts`, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error(`Products request failed: ${res.status}`);
         return res.json();

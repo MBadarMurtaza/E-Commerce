@@ -6,6 +6,8 @@ import ProductDisplay from "../Components/ProdcutDisplay/ProductDisplay";
 import DescriptionBox from "../Components/DescriptionBox/DescriptionBox";
 import RelatedProducts from "../Components/RelatedProducts/RelatedProducts";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 function Product() {
   const shopCtx = useContext(ShopContext) || {};
   const allProducts = shopCtx.all_product || shopCtx.all_products || [];
@@ -23,7 +25,7 @@ function Product() {
       return;
     }
 
-    fetch("http://localhost:4000/allproducts")
+    fetch(`${API_URL}/allproducts`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) setFallbackProducts(data);

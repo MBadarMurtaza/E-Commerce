@@ -2,6 +2,8 @@ import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext } from "../../Context/ShopContext";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1445205170230-053b83016050?w=800&q=80";
 
@@ -16,7 +18,7 @@ function NewCollections() {
   useEffect(() => {
     const fetchNewCollections = async () => {
       try {
-        const response = await fetch("http://localhost:4000/newcollection");
+        const response = await fetch(`${API_URL}/newcollection`);
         const data = await response.json();
         if (Array.isArray(data)) {
           setNewCollections(data);

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import upload_area from "../Assets/upload_area.svg";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 const DEFAULT_CATEGORIES = [
   { name: "women", slug: "women" },
   { name: "men", slug: "men" },
@@ -32,7 +34,7 @@ function UpdateProduct() {
 
   // Load dynamic categories
   useEffect(() => {
-    fetch("http://localhost:4000/api/categories")
+    fetch(`${API_URL}/api/categories`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
@@ -56,7 +58,7 @@ function UpdateProduct() {
       setLoading(true);
       setError("");
       try {
-        const res = await fetch(`http://localhost:4000/product/${id}`);
+        const res = await fetch(`${API_URL}/product/${id}`);
         const data = await res.json();
         if (data.success && data.product) {
           setProductDetails({
@@ -125,7 +127,7 @@ function UpdateProduct() {
         const formData = new FormData();
         formData.append("product", image);
 
-        const uploadRes = await fetch("http://localhost:4000/upload", {
+        const uploadRes = await fetch(`${API_URL}/upload`, {
           method: "POST",
           headers: { Accept: "application/json" },
           body: formData,
@@ -140,7 +142,7 @@ function UpdateProduct() {
         }
       }
 
-      const res = await fetch(`http://localhost:4000/updateproduct/${id}`, {
+      const res = await fetch(`${API_URL}/updateproduct/${id}`, {
         method: "PUT",
         headers: {
           Accept: "application/json",
