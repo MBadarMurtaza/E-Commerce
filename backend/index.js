@@ -2,7 +2,9 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import multer from "multer";
-import path from "path";
+import mongoose from "mongoose";
+import Image from "./models/Image.js";
+import { verifyAdmin } from "./middleware/auth.js";
 import connectDB from "./config/db.js";
 
 import authRoutes from "./routes/authRoutes.js";
@@ -13,9 +15,9 @@ import reportRoutes from "./routes/reportRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 
 dotenv.config();
-connectDB();
 
 const app = express();
+app.set("trust proxy", 1); // so image URLs use https on Vercel
 
 const allowedOrigins = new Set([
   "https://e-commerce-frontend-b1d8nh216-m-badarhussains-projects.vercel.app",
@@ -39,28 +41,46 @@ app.use(
 );
 app.use(express.json());
 
-const PORT = process.env.PORT || 4000;
-
-// Serve uploaded images statically
-app.use("/images", express.static("upload/images"));
-
-// Multer image upload endpoint
-const storage = multer.diskStorage({
-  destination: process.env.VERCEL ? "/tmp" : "./upload/images",
-  filename: (req, file, cb) => {
-    return cb(
-      null,
-      `${file.fieldname}_${Date.now()}${path.extname(file.originalname)}`
-    );
-  },
+// Runs after CORS, so preflights skip it and errors keep the CORS headers
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch {
+    res.status(503).json({ success: false, message: "Database unavailable" });
+  }
 });
 
-const upload = multer({ storage });
-app.post("/upload", upload.single("product"), (req, res) => {
-  const baseUrl = `${req.protocol}://${req.get("host")}`;
+const PORT = process.env.PORT || 4000;
+
+// Older images that exist as files
+app.use("/images", express.static("upload/images"));
+
+// New images are stored in MongoDB (Vercel does not keep uploaded files)
+app.get("/images/:id", async (req, res) => {
+  const image = mongoose.isValidObjectId(req.params.id)
+    ? await Image.findById(req.params.id)
+    : null;
+  if (!image) return res.sendStatus(404);
+  res.set("X-Content-Type-Options", "nosniff");
+  res.type(image.contentType).send(image.data);
+});
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024 }, // Vercel rejects bodies over 4.5 MB
+  fileFilter: (req, file, cb) =>
+    cb(null, ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.mimetype)),
+});
+
+app.post("/upload", verifyAdmin, upload.single("product"), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ success: 0, message: "Choose a JPG, PNG, WEBP or GIF image" });
+  }
+  const image = await Image.create({ data: req.file.buffer, contentType: req.file.mimetype });
   res.json({
     success: 1,
-    image_url: `${baseUrl}/images/${req.file.filename}`,
+    image_url: `${req.protocol}://${req.get("host")}/images/${image._id}`,
   });
 });
 
@@ -77,7 +97,7 @@ app.get("/", (req, res) => res.send("API is running..."));
 // Only listen locally; Vercel uses the exported app as a serverless handler
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+    console.log(`✅ Server is running on http://localhost:${PORT}`);
   });
 }
 
