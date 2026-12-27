@@ -35,7 +35,7 @@ async function setupSchema() {
         validationLevel: "moderate",
       });
 
-    // 2. $jsonSchema validation on products (now allows all 5 categories)
+    // 2. $jsonSchema validation on products (any category name is allowed)
     await db.command({
         collMod: "products",
         validator: {
@@ -45,7 +45,7 @@ async function setupSchema() {
             properties: {
               id: { bsonType: "number" },
               name: { bsonType: "string" },
-              category: { enum: ["men", "women", "kid", "shoes", "accessories"] },
+              category: { bsonType: "string", minLength: 1 },
               new_price: { bsonType: "number", minimum: 0 },
               stockQty: { bsonType: "number", minimum: 0 },
             },
