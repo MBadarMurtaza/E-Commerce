@@ -1,5 +1,6 @@
 import express from "express";
 import Order from "../models/Order.js";
+import Category from "../models/Category.js";
 import PriceAudit from "../models/PriceAudit.js";
 import { verifyAdmin } from "../middleware/auth.js";
 
@@ -49,6 +50,16 @@ router.get("/category-revenue", verifyAdmin, async (req, res) => {
     },
     { $sort: { revenue: -1 } },
   ]);
+
+  // Add categories that have no sales yet
+  const sold = new Set(data.map((c) => String(c._id).toLowerCase()));
+  for (const { name } of await Category.find()) {
+    const key = name.toLowerCase();
+    if (!sold.has(key)) {
+      sold.add(key);
+      data.push({ _id: key, revenue: 0, unitsSold: 0 });
+    }
+  }
   res.json(data);
 });
 

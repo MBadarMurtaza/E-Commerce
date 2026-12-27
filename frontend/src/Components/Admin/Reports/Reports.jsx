@@ -123,7 +123,7 @@ function Reports() {
   const totalRevenue = monthlySales.reduce((sum, m) => sum + m.revenue, 0);
   const totalOrders = monthlySales.reduce((sum, m) => sum + m.orders, 0);
   const totalUnitsSold = categoryRevenue.reduce((sum, c) => sum + c.unitsSold, 0);
-  const topCategory = categoryRevenue[0]?.name || "—";
+  const topCategory = categoryRevenue.find((c) => c.value > 0)?.name || "—";
 
   return (
     <div className="space-y-6">
