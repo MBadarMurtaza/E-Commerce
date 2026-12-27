@@ -24,6 +24,7 @@ function AddProduct() {
     category: "",
     new_price: "",
     old_price: "",
+    stockQty: "",
   });
 
   // Load dynamic categories from backend
@@ -71,6 +72,11 @@ function AddProduct() {
     }
     if (!productDetails.old_price || !productDetails.new_price) {
       setError("Please enter both the regular price and offer price.");
+      return;
+    }
+    const stock = Number(productDetails.stockQty);
+    if (productDetails.stockQty === "" || !Number.isInteger(stock) || stock < 0) {
+      setError("Please enter the stock as a whole number, 0 or more.");
       return;
     }
     if (!productDetails.category) {
@@ -129,6 +135,7 @@ function AddProduct() {
           category: "",
           new_price: "",
           old_price: "",
+          stockQty: "",
         });
         setImage(null);
       } else {
@@ -241,6 +248,23 @@ function AddProduct() {
                 );
               })}
             </select>
+          </div>
+
+          {/* Stock Quantity */}
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#52525B] mb-1.5">
+              Stock Quantity
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              name="stockQty"
+              value={productDetails.stockQty}
+              onChange={changeHandler}
+              placeholder="e.g. 50"
+              className="h-12 w-full px-4 bg-[#FAF9F6] border border-[#E7E5E4] rounded-xl text-sm text-[#18181B] outline-none focus:border-[#18181B] focus:bg-white transition-all"
+            />
           </div>
 
           {/* Image Upload */}
