@@ -1,21 +1,26 @@
 import mongoose from "mongoose";
+import dotenv from "dotenv";
 
-const connectDB = async () => {
-  const uri = process.env.MONGO_URL || process.env.MONGODB_URI;
-  if (!uri) {
-    console.error("MongoDB connection string is missing (set MONGO_URL)");
-    return;
-  }
+dotenv.config();
 
-  try {
-    await mongoose.connect(uri);
-    console.log("MongoDB connected");
-  } catch (err) {
-    console.error("MongoDB connection error:", err.message);
-    if (!process.env.VERCEL) {
-      process.exit(1);
-    }
+let connection = null;
+
+// Reuse one connection per serverless instance; never exit the process
+const connectDB = () => {
+  if (!connection) {
+    connection = mongoose
+      .connect(process.env.MONGO_URL)
+      .then((m) => {
+        console.log("✅ MongoDB connected");
+        return m;
+      })
+      .catch((error) => {
+        connection = null; // allow the next request to retry
+        console.error("❌ MongoDB connection error:", error);
+        throw error;
+      });
   }
+  return connection;
 };
 
 export default connectDB;
