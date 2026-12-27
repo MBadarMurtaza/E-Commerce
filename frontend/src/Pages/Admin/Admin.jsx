@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Routes, Route, Link, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Sidebar from "../../Components/Admin/Sidebar/Sidebar";
 import AddProduct from "../../Components/Admin/AddProduct/AddProduct";
 import ListProduct from "../../Components/Admin/ListProduct/ListProduct";
@@ -100,12 +100,6 @@ function Admin() {
               <span className="w-1.5 h-1.5 rounded-full bg-[#C2410C]" />
               Admin Mode
             </span>
-            <Link
-              to="/"
-              className="px-4 py-1.5 rounded-full bg-[#18181B] hover:bg-[#C2410C] text-[#FAF9F6] text-xs font-semibold transition-colors whitespace-nowrap"
-            >
-              View Store →
-            </Link>
           </div>
         </header>
 
