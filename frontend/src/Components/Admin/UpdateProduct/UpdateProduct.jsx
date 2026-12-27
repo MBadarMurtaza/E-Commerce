@@ -129,7 +129,10 @@ function UpdateProduct() {
 
         const uploadRes = await fetch(`${API_URL}/upload`, {
           method: "POST",
-          headers: { Accept: "application/json" },
+          headers: {
+            Accept: "application/json",
+            "auth-token": sessionStorage.getItem("auth-token") || "",
+          },
           body: formData,
         });
         const uploadData = await uploadRes.json();
