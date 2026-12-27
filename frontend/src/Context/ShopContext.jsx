@@ -21,7 +21,8 @@ const ShopContextProvider = ({ children }) => {
     fetchProducts();
 
     const token = sessionStorage.getItem("auth-token");
-    if (token) {
+    const role = sessionStorage.getItem("user-role");
+    if (token && role !== "admin") {
       fetch(`${API_URL}/getcart`, {
         method: "POST",
         headers: {
@@ -144,7 +145,10 @@ const ShopContextProvider = ({ children }) => {
   };
 
   const getTotalCartItems = () => {
-    if (!sessionStorage.getItem("auth-token")) {
+    if (
+      !sessionStorage.getItem("auth-token") ||
+      sessionStorage.getItem("user-role") === "admin"
+    ) {
       return 0;
     }
     let totalItem = 0;

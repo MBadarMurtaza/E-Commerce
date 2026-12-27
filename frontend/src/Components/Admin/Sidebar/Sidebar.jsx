@@ -5,6 +5,8 @@ function Sidebar() {
   const location = useLocation();
 
   const handleLogout = () => {
+    sessionStorage.removeItem("auth-token");
+    sessionStorage.removeItem("user-role");
     localStorage.removeItem("auth-token");
     localStorage.removeItem("user-role");
     window.location.replace("/login");
