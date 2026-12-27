@@ -56,7 +56,7 @@ function ListProduct() {
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
-          "auth-token": localStorage.getItem("auth-token") || "",
+          "auth-token": sessionStorage.getItem("auth-token") || "",
         },
         body: JSON.stringify({ id }),
       });

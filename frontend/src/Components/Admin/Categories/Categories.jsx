@@ -12,7 +12,7 @@ function Categories() {
   const [error, setError] = useState("");
 
   const fetchCategories = async () => {
-    const token = localStorage.getItem("auth-token");
+    const token = sessionStorage.getItem("auth-token");
     setLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/admin/categories`, {
@@ -46,7 +46,7 @@ function Categories() {
       return;
     }
 
-    const token = localStorage.getItem("auth-token");
+    const token = sessionStorage.getItem("auth-token");
     setSubmitting(true);
 
     try {
@@ -81,7 +81,7 @@ function Categories() {
     if (!window.confirm(`Delete category "${catName}"?`)) return;
     setMessage("");
     setError("");
-    const token = localStorage.getItem("auth-token");
+    const token = sessionStorage.getItem("auth-token");
 
     try {
       const res = await fetch(`${API_URL}/api/admin/categories/${id}`, {

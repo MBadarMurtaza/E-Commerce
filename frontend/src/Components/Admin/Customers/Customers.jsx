@@ -10,7 +10,7 @@ function Customers() {
   const [error, setError] = useState("");
 
   const fetchCustomers = async () => {
-    const token = localStorage.getItem("auth-token");
+    const token = sessionStorage.getItem("auth-token");
     setLoading(true);
     setError("");
     try {
@@ -41,7 +41,7 @@ function Customers() {
 
     setMessage("");
     setError("");
-    const token = localStorage.getItem("auth-token");
+    const token = sessionStorage.getItem("auth-token");
     try {
       const res = await fetch(`${API_URL}/api/admin/customers/${id}`, {
         method: "DELETE",

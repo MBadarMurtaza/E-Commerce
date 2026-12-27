@@ -29,7 +29,7 @@ function CreateAdmin() {
       return;
     }
 
-    const token = localStorage.getItem("auth-token");
+    const token = sessionStorage.getItem("auth-token");
     setLoading(true);
 
     try {

@@ -114,6 +114,7 @@ function AddProduct() {
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
+        "auth-token": sessionStorage.getItem("auth-token") || "",
         },
         body: JSON.stringify(product),
       });

@@ -20,7 +20,7 @@ function Payments() {
 
   useEffect(() => {
     const fetchPayments = async () => {
-      const token = localStorage.getItem("auth-token");
+      const token = sessionStorage.getItem("auth-token");
       setLoading(true);
       setError("");
       try {
@@ -45,7 +45,7 @@ function Payments() {
   const updateStatus = async (id, newStatus) => {
     setMessage("");
     setError("");
-    const token = localStorage.getItem("auth-token");
+    const token = sessionStorage.getItem("auth-token");
     try {
       const res = await fetch(
         `${API_URL}/api/admin/payments/${id}/status`,

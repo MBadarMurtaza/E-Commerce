@@ -147,6 +147,7 @@ function UpdateProduct() {
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
+        "auth-token": sessionStorage.getItem("auth-token") || "",
         },
         body: JSON.stringify(updatedProduct),
       });

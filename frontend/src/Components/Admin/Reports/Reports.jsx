@@ -46,7 +46,7 @@ function Reports() {
 
   useEffect(() => {
     const fetchReports = async () => {
-      const token = localStorage.getItem("auth-token");
+      const token = sessionStorage.getItem("auth-token");
       const headers = {
         Accept: "application/json",
         "auth-token": token || "",

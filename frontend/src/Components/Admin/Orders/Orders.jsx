@@ -19,7 +19,7 @@ function Orders() {
   const [error, setError] = useState("");
 
   const fetchOrders = async () => {
-    const token = localStorage.getItem("auth-token");
+    const token = sessionStorage.getItem("auth-token");
     setLoading(true);
     setError("");
     try {
@@ -46,7 +46,7 @@ function Orders() {
   const handleStatusChange = async (orderId, newStatus) => {
     setMessage("");
     setError("");
-    const token = localStorage.getItem("auth-token");
+    const token = sessionStorage.getItem("auth-token");
     try {
       const res = await fetch(
         `${API_URL}/api/admin/orders/${orderId}/status`,
