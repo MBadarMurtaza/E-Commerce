@@ -77,7 +77,7 @@ app.get("/", (req, res) => res.send("API is running..."));
 // Only listen locally; Vercel uses the exported app as a serverless handler
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
-    console.log(`✅ Server is running on http://localhost:${PORT}`);
+    console.log(`Server is running on http://localhost:${PORT}`);
   });
 }
 
