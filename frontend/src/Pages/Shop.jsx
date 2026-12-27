@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext } from "../Context/ShopContext";
+import ProductSearch from "../Components/ProductSearch/ProductSearch";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
@@ -209,6 +210,10 @@ function Shop() {
       <div className="bg-[#18181B] text-[#FAF9F6] text-center py-2.5 px-4 text-xs tracking-widest uppercase">
         Complimentary shipping over $75 &nbsp;·&nbsp; Code{" "}
         <span className="text-[#FDBA74] font-semibold">WELCOME10</span> for 10% off
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 md:px-12 pt-8">
+        <ProductSearch />
       </div>
 
       {/* 2. Editorial Split Hero */}

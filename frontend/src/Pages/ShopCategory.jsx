@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext } from "../Context/ShopContext";
+import ProductSearch from "../Components/ProductSearch/ProductSearch";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
@@ -114,6 +115,8 @@ function ShopCategory({ banner, category }) {
             </p>
           </div>
         </div>
+
+        <ProductSearch key={category} category={category} />
 
         {/* Toolbar: Count + Working Sort Dropdown */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white border border-[#E7E5E4] rounded-2xl px-5 py-3.5 mb-8 shadow-sm">
