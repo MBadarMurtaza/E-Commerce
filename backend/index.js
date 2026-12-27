@@ -63,6 +63,8 @@ app.get("/images/:id", async (req, res) => {
     : null;
   if (!image) return res.sendStatus(404);
   res.set("X-Content-Type-Options", "nosniff");
+  // An image never changes, so browsers and Vercel can cache it
+  res.set("Cache-Control", "public, max-age=86400, s-maxage=31536000");
   res.type(image.contentType).send(image.data);
 });
 

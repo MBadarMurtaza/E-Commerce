@@ -9,7 +9,7 @@ let connection = null;
 const connectDB = () => {
   if (!connection) {
     connection = mongoose
-      .connect(process.env.MONGO_URL)
+      .connect(process.env.MONGO_URL, { maxPoolSize: 5 })
       .then((m) => {
         console.log("✅ MongoDB connected");
         return m;
