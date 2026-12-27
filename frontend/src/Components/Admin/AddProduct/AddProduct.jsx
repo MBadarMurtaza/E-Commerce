@@ -92,6 +92,7 @@ function AddProduct() {
         method: "POST",
         headers: {
           Accept: "application/json",
+        "auth-token": sessionStorage.getItem("auth-token") || "",
         },
         body: formData,
       });
