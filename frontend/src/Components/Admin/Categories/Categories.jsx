@@ -78,7 +78,7 @@ function Categories() {
   };
 
   const handleDelete = async (id, catName) => {
-    if (!window.confirm(`Delete category "${catName}"?`)) return;
+    if (!window.confirm(`Delete category "${catName}" and ALL its products? This cannot be undone.`)) return;
     setMessage("");
     setError("");
     const token = sessionStorage.getItem("auth-token");
@@ -91,7 +91,7 @@ function Categories() {
       const data = await res.json();
       if (data.success) {
         setCategories((prev) => prev.filter((c) => c._id !== id));
-        setMessage(`Category "${catName}" deleted.`);
+        setMessage(`Category "${catName}" and ${data.deletedProducts} product(s) deleted.`);
       } else {
         setError(data.message || "Could not delete category.");
       }
