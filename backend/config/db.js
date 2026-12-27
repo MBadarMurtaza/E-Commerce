@@ -1,15 +1,20 @@
 import mongoose from "mongoose";
-import dotenv from "dotenv";
-
-dotenv.config();
 
 const connectDB = async () => {
+  const uri = process.env.MONGO_URL || process.env.MONGODB_URI;
+  if (!uri) {
+    console.error("MongoDB connection string is missing (set MONGO_URL)");
+    return;
+  }
+
   try {
-    await mongoose.connect(process.env.MONGO_URL);
-    console.log("✅ MongoDB connected");
-  } catch (error) {
-    console.error("❌ MongoDB connection error:", error);
-    process.exit(1);
+    await mongoose.connect(uri);
+    console.log("MongoDB connected");
+  } catch (err) {
+    console.error("MongoDB connection error:", err.message);
+    if (!process.env.VERCEL) {
+      process.exit(1);
+    }
   }
 };
 
