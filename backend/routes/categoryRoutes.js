@@ -18,8 +18,15 @@ router.post("/", verifyAdmin, async (req, res) => {
 });
 
 router.delete("/:id", verifyAdmin, async (req, res) => {
-  await Category.findByIdAndDelete(req.params.id);
-  res.json({ success: true });
+  try {
+    const result = await Category.deleteWithProducts(req.params.id);
+    if (!result) {
+      return res.status(404).json({ success: false, message: "Category not found" });
+    }
+    res.json({ success: true, deletedProducts: result.deletedProducts });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
 });
 
 export default router;
