@@ -40,10 +40,8 @@ function OrderDetails({ order, customer }) {
         <dd className="text-right">{METHODS[order.payment?.method] || "Not recorded"}</dd>
         <dt>Payment status</dt>
         <dd className="text-right capitalize">{order.payment?.status || "Not recorded"}</dd>
-        <dt>Customer</dt>
-        <dd className="text-right">{customer?.name}</dd>
         <dt>City</dt>
-        <dd className="text-right">{customer?.city}</dd>
+        <dd className="text-right">{customer?.city || "Not available"}</dd>
         <dt className="font-bold text-[#18181B]">Total</dt>
         <dd className="text-right font-bold text-[#18181B]">${order.totalAmount.toFixed(2)}</dd>
       </dl>
