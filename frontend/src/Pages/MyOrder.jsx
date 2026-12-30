@@ -1,12 +1,60 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
+import { ShopContext } from "../Context/ShopContext";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 const STEPS = ["Order placed", "Confirmed", "Shipped", "Delivered"];
 const STEP_OF = { pending: 0, paid: 1, shipped: 2, delivered: 3 };
+const METHODS = { card: "Card", cod: "Cash on delivery", bank_transfer: "Bank transfer" };
+
+function OrderDetails({ order, customer }) {
+  const { all_product = [] } = useContext(ShopContext);
+
+  return (
+    <div className="mt-5 pt-5 border-t border-[#E7E5E4] text-sm text-[#52525B]">
+      <ul className="space-y-3">
+        {order.items.map((item) => {
+          const product = all_product.find((p) => p.id === item.productId);
+          return (
+            <li key={item._id} className="flex items-center gap-3">
+              {product ? (
+                <img src={product.image} alt={item.name} className="shrink-0 w-14 h-14 rounded-lg object-cover" />
+              ) : (
+                <div className="shrink-0 w-14 h-14 rounded-lg bg-[#F2F0EC]" />
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-[#18181B]">{item.name}</p>
+                <p className="text-xs capitalize">
+                  {item.category} · ${item.unitPrice.toFixed(2)} × {item.qty}
+                </p>
+              </div>
+              <p className="font-semibold text-[#18181B]">${(item.unitPrice * item.qty).toFixed(2)}</p>
+            </li>
+          );
+        })}
+      </ul>
+
+      <dl className="mt-5 grid grid-cols-2 gap-y-2 border-t border-[#E7E5E4] pt-4">
+        <dt>Placed on</dt>
+        <dd className="text-right">{new Date(order.createdAt).toLocaleString()}</dd>
+        <dt>Payment method</dt>
+        <dd className="text-right">{METHODS[order.payment?.method] || "Not recorded"}</dd>
+        <dt>Payment status</dt>
+        <dd className="text-right capitalize">{order.payment?.status || "Not recorded"}</dd>
+        <dt>Customer</dt>
+        <dd className="text-right">{customer?.name}</dd>
+        <dt>City</dt>
+        <dd className="text-right">{customer?.city}</dd>
+        <dt className="font-bold text-[#18181B]">Total</dt>
+        <dd className="text-right font-bold text-[#18181B]">${order.totalAmount.toFixed(2)}</dd>
+      </dl>
+    </div>
+  );
+}
 
 function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [openId, setOpenId] = useState(null);
+  const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -18,6 +66,7 @@ function MyOrders() {
       const data = await res.json();
       if (!data.success) throw new Error(data.message || data.error);
       setOrders(data.orders);
+      setCustomer(data.customer);
       setError("");
     } catch (err) {
       setError(err.message || "Could not load your orders.");
@@ -52,7 +101,7 @@ function MyOrders() {
         {orders.map((order) => (
           <div key={order._id} className="bg-white border border-[#E7E5E4] rounded-2xl p-5">
             <div className="flex items-center justify-between gap-4">
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-0 cursor-pointer" onClick={() => toggleTracking(order._id)}>
                 <p className="font-bold text-[#18181B]">Order #{order._id.slice(-6).toUpperCase()}</p>
                 <p className="text-xs text-[#71717A]">
                   {new Date(order.createdAt).toLocaleDateString()} · ${Number(order.totalAmount).toFixed(2)}
@@ -88,6 +137,8 @@ function MyOrders() {
                   })}
                 </div>
               ))}
+
+            {openId === order._id && <OrderDetails order={order} customer={customer} />}
           </div>
         ))}
       </div>

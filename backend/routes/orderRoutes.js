@@ -88,7 +88,23 @@ router.post("/", fetchUser, async (req, res) => {
 router.get("/my", fetchUser, async (req, res) => {
   try {
     const orders = await Order.find({ userId: req.user.id }).sort({ createdAt: -1 });
-    res.json({ success: true, orders });
+    const [payments, user] = await Promise.all([
+      Payment.find({ userId: req.user.id }),
+      Users.findById(req.user.id).select("name city"),
+    ]);
+    const paymentOf = new Map(payments.map((p) => [String(p.orderId), p]));
+
+    res.json({
+      success: true,
+      customer: { name: user?.name, city: user?.city },
+      orders: orders.map((order) => {
+        const payment = paymentOf.get(String(order._id));
+        return {
+          ...order.toObject(),
+          payment: payment ? { method: payment.method, status: payment.status } : null,
+        };
+      }),
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
