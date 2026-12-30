@@ -84,6 +84,16 @@ router.post("/", fetchUser, async (req, res) => {
   }
 });
 
+// GET the logged-in customer's own orders
+router.get("/my", fetchUser, async (req, res) => {
+  try {
+    const orders = await Order.find({ userId: req.user.id }).sort({ createdAt: -1 });
+    res.json({ success: true, orders });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // GET all orders (with customer name & email populated)
 router.get("/orders", verifyAdmin, async (req, res) => {
   try {
