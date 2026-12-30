@@ -11,6 +11,12 @@ const orderSchema = new mongoose.Schema({
       category: { type: String, required: true },
     },
   ],
+  // Not required, so that older orders stay valid
+  delivery: {
+    phone: { type: String, trim: true },
+    address: { type: String, trim: true },
+    city: { type: String, trim: true },
+  },
   totalAmount: { type: Number, required: true, min: 0 },
   status: {
     type: String,

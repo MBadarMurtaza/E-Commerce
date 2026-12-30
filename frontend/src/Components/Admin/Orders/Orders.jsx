@@ -166,6 +166,7 @@ function Orders() {
               <tr className="border-b border-[#E7E5E4] text-[#71717A] text-[11px] font-bold uppercase tracking-wider">
                 <th className="py-3.5 pr-4">Order ID</th>
                 <th className="py-3.5 pr-4">Customer</th>
+                <th className="py-3.5 pr-4">Deliver To</th>
                 <th className="py-3.5 pr-4">Items</th>
                 <th className="py-3.5 pr-4">Total</th>
                 <th className="py-3.5 pr-4">Date</th>
@@ -191,6 +192,16 @@ function Orders() {
                     <p className="text-xs text-[#71717A]">
                       {order.userId?.email || "—"}
                     </p>
+                  </td>
+                  <td className="py-4 pr-4 text-[#52525B] min-w-48">
+                    {order.delivery?.address ? (
+                      <>
+                        <p>{order.delivery.address}, {order.delivery.city}</p>
+                        <p className="text-xs text-[#71717A]">{order.delivery.phone}</p>
+                      </>
+                    ) : (
+                      "Not provided"
+                    )}
                   </td>
                   <td className="py-4 pr-4 text-[#52525B]">
                     {order.items?.length || 0} item(s)

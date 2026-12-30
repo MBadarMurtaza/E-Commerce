@@ -6,7 +6,7 @@ const STEPS = ["Order placed", "Confirmed", "Shipped", "Delivered"];
 const STEP_OF = { pending: 0, paid: 1, shipped: 2, delivered: 3 };
 const METHODS = { card: "Card", cod: "Cash on delivery", bank_transfer: "Bank transfer" };
 
-function OrderDetails({ order, customer }) {
+function OrderDetails({ order }) {
   const { all_product = [] } = useContext(ShopContext);
 
   return (
@@ -40,8 +40,12 @@ function OrderDetails({ order, customer }) {
         <dd className="text-right">{METHODS[order.payment?.method] || "Not recorded"}</dd>
         <dt>Payment status</dt>
         <dd className="text-right capitalize">{order.payment?.status || "Not recorded"}</dd>
-        <dt>City</dt>
-        <dd className="text-right">{customer?.city || "Not available"}</dd>
+        <dt>Phone</dt>
+        <dd className="text-right">{order.delivery?.phone || "Not provided"}</dd>
+        <dt>Delivery address</dt>
+        <dd className="text-right">
+          {order.delivery?.address ? `${order.delivery.address}, ${order.delivery.city}` : "Not provided"}
+        </dd>
         <dt className="font-bold text-[#18181B]">Total</dt>
         <dd className="text-right font-bold text-[#18181B]">${order.totalAmount.toFixed(2)}</dd>
       </dl>
@@ -52,7 +56,6 @@ function OrderDetails({ order, customer }) {
 function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [openId, setOpenId] = useState(null);
-  const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -64,7 +67,6 @@ function MyOrders() {
       const data = await res.json();
       if (!data.success) throw new Error(data.message || data.error);
       setOrders(data.orders);
-      setCustomer(data.customer);
       setError("");
     } catch (err) {
       setError(err.message || "Could not load your orders.");
@@ -136,7 +138,7 @@ function MyOrders() {
                 </div>
               ))}
 
-            {openId === order._id && <OrderDetails order={order} customer={customer} />}
+            {openId === order._id && <OrderDetails order={order} />}
           </div>
         ))}
       </div>

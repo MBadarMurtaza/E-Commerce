@@ -22,6 +22,15 @@ router.post("/", fetchUser, async (req, res) => {
     return res.status(400).json({ success: false, message: "Quantity must be a whole number of 1 or more." });
   }
 
+  const delivery = {
+    phone: String(req.body.delivery?.phone || "").trim(),
+    address: String(req.body.delivery?.address || "").trim(),
+    city: String(req.body.delivery?.city || "").trim(),
+  };
+  if (!/^\+?[0-9\s-]{10,15}$/.test(delivery.phone) || delivery.address.length < 10 || !delivery.city) {
+    return res.status(400).json({ success: false, message: "Enter a valid phone number, full address and city." });
+  }
+
   const method = ["card", "cod", "bank_transfer"].includes(paymentMethod) ? paymentMethod : "card";
   const userId = req.user?.id;
   const session = await mongoose.startSession();
@@ -60,7 +69,7 @@ router.post("/", fetchUser, async (req, res) => {
       }
 
       [order] = await Order.create(
-        [{ userId, items: orderItems, totalAmount, status: method === "cod" ? "pending" : "paid" }],
+        [{ userId, items: orderItems, delivery, totalAmount, status: method === "cod" ? "pending" : "paid" }],
         { session }
       );
 

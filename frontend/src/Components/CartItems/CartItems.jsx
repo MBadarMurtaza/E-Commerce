@@ -11,6 +11,7 @@ function CartItems() {
   const { all_product, cartItems, addToCart, removeFromCart, deleteFromCart } =
     useContext(ShopContext);
   const [paymentMethod, setPaymentMethod] = useState("card");
+  const [delivery, setDelivery] = useState({ phone: "", address: "", city: "" });
   const [promoCode, setPromoCode] = useState("");
   const [promoNote, setPromoNote] = useState("");
   const [loading, setLoading] = useState(false);
@@ -50,6 +51,16 @@ function CartItems() {
 
     if (items.length === 0) return;
 
+    if (
+      !/^\+?[0-9\s-]{10,15}$/.test(delivery.phone.trim()) ||
+      delivery.address.trim().length < 10 ||
+      !delivery.city.trim()
+    ) {
+      setError("Please enter a valid phone number, full address and city.");
+      window.scrollTo(0, 0);
+      return;
+    }
+
     setLoading(true);
     try {
       const response = await fetch(`${API_URL}/api/orders`, {
@@ -58,7 +69,7 @@ function CartItems() {
           "Content-Type": "application/json",
           "auth-token": token,
         },
-        body: JSON.stringify({ items, paymentMethod }),
+        body: JSON.stringify({ items, paymentMethod, delivery }),
       });
 
       const contentType = response.headers.get("content-type") || "";
@@ -286,6 +297,28 @@ function CartItems() {
                     <span>Shipping</span>
                     <span className="font-semibold text-emerald-700">Free</span>
                   </div>
+                </div>
+
+                {/* Delivery Details */}
+                <div className="space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#52525B]">
+                    Delivery Details
+                  </p>
+                  {[
+                    ["phone", "Phone number, e.g. 0300 1234567", "tel"],
+                    ["address", "House, street and area", "text"],
+                    ["city", "City", "text"],
+                  ].map(([field, label, type]) => (
+                    <input
+                      key={field}
+                      type={type}
+                      value={delivery[field]}
+                      onChange={(e) => setDelivery({ ...delivery, [field]: e.target.value })}
+                      placeholder={label}
+                      aria-label={label}
+                      className="w-full h-11 px-4 bg-[#FAF9F6] border border-[#E7E5E4] rounded-xl text-sm text-[#18181B] outline-none focus:border-[#18181B]"
+                    />
+                  ))}
                 </div>
 
                 {/* Payment Method */}
