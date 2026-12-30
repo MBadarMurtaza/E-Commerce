@@ -9,6 +9,7 @@ const FALLBACK_IMAGE =
 function ListProduct() {
   const [allproducts, setAllProducts] = useState([]);
   const [search, setSearch] = useState("");
+  const [lowOnly, setLowOnly] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -156,6 +157,19 @@ function ListProduct() {
         </div>
       )}
 
+      {/* Low Stock Warning */}
+      {allproducts.some((p) => p.stockQty < 20) && (
+        <div className="mb-5 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium flex flex-wrap items-center justify-between gap-3">
+          <span>
+            {allproducts.filter((p) => p.stockQty === 0).length} out of stock,{" "}
+            {allproducts.filter((p) => p.stockQty > 0 && p.stockQty < 20).length} low on stock (under 20).
+          </span>
+          <button type="button" onClick={() => setLowOnly(!lowOnly)} className="underline font-semibold cursor-pointer">
+            {lowOnly ? "Show all products" : "Show only these"}
+          </button>
+        </div>
+      )}
+
       {/* Content */}
       {loading ? (
         <div className="py-16 text-center space-y-3">
@@ -185,7 +199,7 @@ function ListProduct() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F2F0EC]">
-              {filteredProducts.map((item) => {
+              {(lowOnly && allproducts.some((p) => p.stockQty < 20) ? filteredProducts.filter((p) => p.stockQty < 20) : filteredProducts).map((item) => {
                 const isLowStock =
                   typeof item.stockQty === "number" && item.stockQty < 20;
 

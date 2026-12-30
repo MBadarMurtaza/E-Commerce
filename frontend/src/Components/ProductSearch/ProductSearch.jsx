@@ -43,6 +43,7 @@ function ProductSearch({ category }) {
                 <div className="p-3">
                   <p className="text-sm font-semibold text-[#18181B] line-clamp-1">{item.name}</p>
                   <p className="text-sm font-bold text-[#C2410C]">${item.new_price}</p>
+                  {item.stockQty === 0 && <p className="text-xs font-semibold text-red-700">Out of Stock</p>}
                 </div>
               </Link>
             ))}

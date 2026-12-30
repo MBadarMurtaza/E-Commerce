@@ -221,6 +221,11 @@ function CartItems() {
                               {item.name}
                             </h3>
                           </Link>
+                          {quantity > (item.stockQty ?? Infinity) && (
+                            <p className="text-xs font-semibold text-red-700">
+                              {item.stockQty === 0 ? "Out of stock. Please remove it." : `Only ${item.stockQty} available. Reduce the quantity.`}
+                            </p>
+                          )}
                           <button
                             type="button"
                             onClick={() => deleteFromCart(item.id)}
@@ -258,7 +263,8 @@ function CartItems() {
                           <button
                             type="button"
                             onClick={() => addToCart(item.id)}
-                            className="w-7 h-7 flex items-center justify-center rounded-full bg-white hover:bg-[#18181B] hover:text-white text-[#18181B] border border-[#E7E5E4] text-sm font-bold transition-colors cursor-pointer"
+                            disabled={quantity >= (item.stockQty ?? Infinity)}
+                            className="disabled:opacity-40 disabled:pointer-events-none w-7 h-7 flex items-center justify-center rounded-full bg-white hover:bg-[#18181B] hover:text-white text-[#18181B] border border-[#E7E5E4] text-sm font-bold transition-colors cursor-pointer"
                           >
                             +
                           </button>

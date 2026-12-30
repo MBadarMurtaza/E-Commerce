@@ -110,6 +110,11 @@ function UpdateProduct() {
       setError("Please enter both regular price and offer price.");
       return;
     }
+    const stock = Number(productDetails.stockQty);
+    if (productDetails.stockQty === "" || !Number.isInteger(stock) || stock < 0) {
+      setError("Please enter the stock as a whole number, 0 or more.");
+      return;
+    }
     if (!productDetails.category) {
       setError("Please select a category.");
       return;
@@ -266,6 +271,8 @@ function UpdateProduct() {
               <input
                 type="number"
                 name="stockQty"
+                min="0"
+                step="1"
                 placeholder="e.g. 50"
                 value={productDetails.stockQty}
                 onChange={changeHandler}

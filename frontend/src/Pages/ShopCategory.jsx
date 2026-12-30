@@ -204,13 +204,16 @@ function ShopCategory({ banner, category }) {
                     <button
                       type="button"
                       onClick={() => handleQuickAdd(item.id)}
+                      disabled={item.stockQty === 0}
                       className={`absolute bottom-3 left-3 right-3 text-white text-xs uppercase tracking-wider font-semibold py-2.5 rounded-xl transition-all duration-300 cursor-pointer z-10 md:opacity-0 md:group-hover:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 ${
-                        isAdded
+                        item.stockQty === 0
+                          ? "bg-zinc-500 cursor-not-allowed md:opacity-100! md:translate-y-0!"
+                          : isAdded
                           ? "bg-emerald-700"
                           : "bg-[#18181B]/90 hover:bg-[#C2410C]"
                       }`}
                     >
-                      {isAdded ? "✓ Added to Cart" : "+ Quick Add"}
+                      {item.stockQty === 0 ? "Out of Stock" : isAdded ? "✓ Added to Cart" : "+ Quick Add"}
                     </button>
                   </div>
 
