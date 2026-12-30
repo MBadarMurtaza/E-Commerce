@@ -51,8 +51,8 @@ function MyOrders() {
       <div className="space-y-4">
         {orders.map((order) => (
           <div key={order._id} className="bg-white border border-[#E7E5E4] rounded-2xl p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex-1 min-w-0">
                 <p className="font-bold text-[#18181B]">Order #{order._id.slice(-6).toUpperCase()}</p>
                 <p className="text-xs text-[#71717A]">
                   {new Date(order.createdAt).toLocaleDateString()} · ${Number(order.totalAmount).toFixed(2)}
@@ -64,7 +64,7 @@ function MyOrders() {
               <button
                 type="button"
                 onClick={() => toggleTracking(order._id)}
-                className="px-5 py-2 rounded-full bg-[#18181B] hover:bg-[#C2410C] text-white text-xs font-semibold cursor-pointer"
+                className="shrink-0 w-32 py-2 rounded-full bg-[#18181B] hover:bg-[#C2410C] text-white text-xs font-semibold cursor-pointer"
               >
                 {openId === order._id ? "Hide" : "Track Order"}
               </button>
