@@ -225,6 +225,7 @@ function Orders() {
                   <td className="py-4 text-right">
                     <select
                       value={order.status}
+                      disabled={order.status === "cancelled"}
                       onChange={(e) =>
                         handleStatusChange(order._id, e.target.value)
                       }

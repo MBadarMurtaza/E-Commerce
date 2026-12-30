@@ -119,6 +119,22 @@ router.get("/my", fetchUser, async (req, res) => {
   }
 });
 
+// Customer cancels their own order before it is shipped
+router.put("/my/:id/cancel", fetchUser, async (req, res) => {
+  try {
+    const order = await Order.cancelAndRestock(
+      { _id: req.params.id, userId: req.user.id },
+      ["pending", "paid"]
+    );
+    if (!order) {
+      return res.status(409).json({ success: false, message: "This order can no longer be cancelled." });
+    }
+    res.json({ success: true, order });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // GET all orders (with customer name & email populated)
 router.get("/orders", verifyAdmin, async (req, res) => {
   try {
@@ -142,15 +158,19 @@ router.put("/orders/:id/status", verifyAdmin, async (req, res) => {
         .json({ success: false, message: "Invalid status value" });
     }
 
-    const updated = await Order.findByIdAndUpdate(
-      req.params.id,
-      { status },
-      { new: true }
-    );
+    // Cancelling returns stock. A cancelled order cannot be reopened.
+    const updated =
+      status === "cancelled"
+        ? await Order.cancelAndRestock({ _id: req.params.id }, ["pending", "paid", "shipped"])
+        : await Order.findOneAndUpdate(
+            { _id: req.params.id, status: { $ne: "cancelled" } },
+            { status },
+            { new: true }
+          );
     if (!updated) {
       return res
-        .status(404)
-        .json({ success: false, message: "Order not found" });
+        .status(409)
+        .json({ success: false, message: "Cancelled or delivered orders cannot be changed this way" });
     }
 
     res.json({ success: true, order: updated });

@@ -82,6 +82,21 @@ function MyOrders() {
     return () => clearInterval(timer);
   }, [loadOrders]);
 
+  const cancelOrder = async (id) => {
+    if (!window.confirm("Cancel this order?")) return;
+    try {
+      const res = await fetch(`${API_URL}/api/orders/my/${id}/cancel`, {
+        method: "PUT",
+        headers: { "auth-token": sessionStorage.getItem("auth-token") || "" },
+      });
+      const data = await res.json();
+      if (!data.success) window.alert(data.message || "Could not cancel the order.");
+    } catch {
+      window.alert("Could not cancel the order. Please try again.");
+    }
+    loadOrders();
+  };
+
   const toggleTracking = (id) => {
     setOpenId(openId === id ? null : id);
     loadOrders();
@@ -139,6 +154,17 @@ function MyOrders() {
               ))}
 
             {openId === order._id && <OrderDetails order={order} />}
+            {openId === order._id && ["pending", "paid"].includes(order.status) && (
+              <div className="mt-4 text-right">
+                <button
+                  type="button"
+                  onClick={() => cancelOrder(order._id)}
+                  className="px-5 py-2 rounded-full border border-red-200 bg-red-50 text-red-700 hover:bg-red-700 hover:text-white text-xs font-semibold cursor-pointer"
+                >
+                  Cancel Order
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </div>

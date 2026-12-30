@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import Product from "./Product.js";
+import Payment from "./Payment.js";
 
 const orderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "Users", required: true },
@@ -25,5 +27,26 @@ const orderSchema = new mongoose.Schema({
   },
   createdAt: { type: Date, default: Date.now },
 });
+
+// Cancels an order, returns its stock and updates its payment, all or nothing.
+// Returns null if no order matches the filter and allowed statuses.
+orderSchema.statics.cancelAndRestock = async function (filter, allowedStatuses) {
+  let order = null;
+  await this.db.transaction(async (session) => {
+    order = await this.findOneAndUpdate(
+      { ...filter, status: { $in: allowedStatuses } },
+      { status: "cancelled" },
+      { new: true, session }
+    );
+    if (!order) return;
+
+    for (const item of order.items) {
+      await Product.updateOne({ id: item.productId }, { $inc: { stockQty: item.qty } }, { session });
+    }
+    await Payment.updateOne({ orderId: order._id, status: "completed" }, { status: "refunded" }, { session });
+    await Payment.updateOne({ orderId: order._id, status: "pending" }, { status: "failed" }, { session });
+  });
+  return order;
+};
 
 export default mongoose.model("Order", orderSchema);
