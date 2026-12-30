@@ -116,6 +116,14 @@ function Navbar() {
 
             {/* Right: Cart + Logout + Mobile Toggle */}
             <div className="flex items-center gap-4 sm:gap-5">
+              {/* Track Orders */}
+              <Link
+                to="/my-orders"
+                className="px-4 py-2 rounded-full bg-[#18181B] hover:bg-[#C2410C] text-[#FAF9F6] text-xs font-semibold whitespace-nowrap transition-colors"
+              >
+                Track Order
+              </Link>
+
               {/* Cart Icon */}
               <Link
                 to="/cart"
