@@ -43,6 +43,13 @@ router.put("/orders/:id/status", verifyAdmin, async (req, res) => {
       return res.status(409).json({ success: false, message: "Cancelled or delivered orders cannot be changed this way" });
     }
 
+    // Keep the payment in step with the order
+    if (status === "paid") {
+      await Payment.updateOne({ orderId: updated._id, status: "pending" }, { status: "completed" });
+    } else if (status === "pending") {
+      await Payment.updateOne({ orderId: updated._id, status: "completed" }, { status: "pending" });
+    }
+
     res.json({ success: true, order: updated });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -94,10 +101,12 @@ router.get("/payments", verifyAdmin, async (req, res) => {
     const payments = await Payment.find()
       .populate({
         path: "orderId",
-        select: "totalAmount status userId",
+        select: "totalAmount status userId createdAt",
         populate: { path: "userId", select: "name email" },
-      })
-      .sort({ createdAt: -1 });
+      });
+    // Newest order first (payments have no createdAt field of their own)
+    const time = (p) => new Date(p.orderId?.createdAt || p.paidAt).getTime();
+    payments.sort((a, b) => time(b) - time(a));
     res.json({ success: true, payments });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -113,6 +122,24 @@ router.put("/payments/:id/status", verifyAdmin, async (req, res) => {
     if (!allowed.includes(status)) {
       return res.status(400).json({ success: false, message: "Invalid payment status" });
     }
+    const payment = await Payment.findById(req.params.id);
+    if (!payment) {
+      return res.status(404).json({ success: false, message: "Payment not found" });
+    }
+    const orderId = payment.orderId;
+
+    // Keep the order in step with its payment
+    if (status === "failed" || status === "refunded") {
+      await Order.cancelAndRestock({ _id: orderId }, ["pending", "paid", "shipped", "delivered"]);
+    } else {
+      if (await Order.exists({ _id: orderId, status: "cancelled" })) {
+        return res.status(409).json({ success: false, message: "This order is cancelled and cannot be reopened." });
+      }
+      // Shipped and delivered orders are never moved backwards
+      const [from, to] = status === "completed" ? ["pending", "paid"] : ["paid", "pending"];
+      await Order.updateOne({ _id: orderId, status: from }, { status: to });
+    }
+
     const updated = await Payment.findByIdAndUpdate(
       req.params.id,
       { status },

@@ -61,7 +61,7 @@ function Payments() {
       const data = await res.json();
       if (data.success) {
         setPayments((prev) =>
-          prev.map((p) => (p._id === id ? { ...p, status: newStatus } : p))
+          prev.map((p) => (p._id === id ? { ...p, status: data.payment.status } : p))
         );
         setMessage(
           `Payment #${id.slice(-6).toUpperCase()} updated to ${newStatus}.`
@@ -223,7 +223,7 @@ function Payments() {
                   </td>
                   <td className="py-4 text-right">
                     <select
-                      value={p.status}
+                      value={p.status === "completed" ? "paid" : p.status}
                       onChange={(e) => updateStatus(p._id, e.target.value)}
                       className="px-3 py-1.5 bg-[#FAF9F6] border border-[#E7E5E4] rounded-full text-xs font-medium text-[#18181B] outline-none focus:border-[#18181B] cursor-pointer transition-colors"
                     >
