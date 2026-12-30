@@ -10,6 +10,9 @@ const STATUS_BADGE = {
   refunded: "bg-[#F2F0EC] text-[#52525B] border border-[#E7E5E4]",
 };
 
+// Payments are recorded when the order is placed
+const orderTime = (p) => new Date(p.orderId?.createdAt || p.paidAt || 0).getTime();
+
 function Payments() {
   const [payments, setPayments] = useState([]);
   const [search, setSearch] = useState("");
@@ -84,7 +87,8 @@ function Payments() {
 
   const filteredPayments = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return payments.filter((p) => {
+    const newestFirst = [...payments].sort((a, b) => orderTime(b) - orderTime(a));
+    return newestFirst.filter((p) => {
       const matchesStatus =
         statusFilter === "all" || p.status === statusFilter;
       const matchesSearch =
@@ -207,9 +211,7 @@ function Payments() {
                     ${Number(p.amount || 0).toFixed(2)}
                   </td>
                   <td className="py-4 pr-4 text-[#71717A]">
-                    {new Date(
-                      p.createdAt || p.paidAt || Date.now()
-                    ).toLocaleDateString()}
+                    {new Date(orderTime(p)).toLocaleString()}
                   </td>
                   <td className="py-4 pr-4">
                     <span
