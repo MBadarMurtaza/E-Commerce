@@ -23,6 +23,7 @@ router.get("/monthly-sales", verifyAdmin, async (req, res) => {
 
 router.get("/top-products", verifyAdmin, async (req, res) => {
   const data = await Order.aggregate([
+    { $match: { status: { $ne: "cancelled" } } },
     { $unwind: "$items" },
     {
       $group: {
@@ -40,6 +41,7 @@ router.get("/top-products", verifyAdmin, async (req, res) => {
 
 router.get("/category-revenue", verifyAdmin, async (req, res) => {
   const data = await Order.aggregate([
+    { $match: { status: { $ne: "cancelled" } } },
     { $unwind: "$items" },
     {
       $group: {
